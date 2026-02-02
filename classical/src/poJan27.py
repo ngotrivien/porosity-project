@@ -1,12 +1,12 @@
 import cv2
 import numpy as np
 from pathlib import Path
+import argparse
+import os
 
 # ============================================================
 # USER CONFIGURATION
 # ============================================================
-IMAGE_PATH = Path(r"D:\HSK\Python_porosity\316L\316L_sample 1\tile_x004_y006.tif")
-OUTPUT_DIR = Path(r"D:\processed_img")
 SHOW_WINDOWS = True
 
 # ============================================================
@@ -360,10 +360,31 @@ def thickness_score(area: int, w: int, h: int) -> float:
         length = float(max(w, h))
     return float(area) / (length + 1e-6)
 
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Classical porosity detection (single image)"
+    )
+    parser.add_argument(
+        "--image", required=True,
+        help="Path to input image (.tif, .png, .jpg)"
+    )
+    parser.add_argument(
+        "--out", default="runs/single",
+        help="Output directory"
+    )
+    return parser.parse_args()
+
+
 # ============================================================
 # MAIN
 # ============================================================
 def main():
+    
+    args = parse_args()
+
+    IMAGE_PATH = Path(args.image)
+    OUTPUT_DIR = Path(args.out)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     img = cv2.imread(str(IMAGE_PATH))

@@ -2,17 +2,17 @@ import cv2
 import numpy as np
 from pathlib import Path
 import traceback
+import argparse
+
 
 # ============================================================
 # USER CONFIG
 # ============================================================
-INPUT_DIR = Path(r"D:\HSK\Python_porosity\316L\316L_sample 1")   # folder .tif
-OUTPUT_DIR = Path(r"D:\processed_img\pseudo_labels_poJan27")
+
 SHOW_WINDOWS = False   # MUST be False for batch
 
 # ============================================================
 # >>> IMPORT EVERYTHING FROM poJan27.py <<<
-# IMPORTANT: DO NOT MODIFY poJan27.py
 # ============================================================
 from poJan27 import (
     build_specimen_mask,
@@ -267,20 +267,46 @@ def process_one_image(image_path: Path):
     overlay[clean > 0] = (0, 0, 255)
 
     # ============================================================
-    # SAVE ONLY TRAINING + QC OUTPUTS (same "simple" style as poJan26batch)
+    # SAVE ONLY TRAINING + QC OUTPUTS
     # ============================================================
     cv2.imwrite(str(OUTPUT_DIR / f"{stem}_inner_specimen_mask.png"), inner_specimen)
     cv2.imwrite(str(OUTPUT_DIR / f"{stem}_pore_mask_clean.png"), clean)
     cv2.imwrite(str(OUTPUT_DIR / f"{stem}_overlay_red.png"), overlay)
 
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Batch classical porosity pipeline (poJan27)"
+    )
+    parser.add_argument(
+        "--input", required=True,
+        help="Input folder containing .tif/.tiff images"
+    )
+    parser.add_argument(
+        "--out", default="runs/pseudo_labels_poJan27",
+        help="Output folder"
+    )
+    return parser.parse_args()
+
+
 
 # ============================================================
 # BATCH MAIN
 # ============================================================
+
 def main():
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    imgs = sorted(list(INPUT_DIR.glob("*.tif")) + list(INPUT_DIR.glob("*.tiff")))
+    args = parse_args()
+
+    input_dir = Path(args.input)
+    output_dir = Path(args.out)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    imgs = sorted(list(input_dir.glob("*.tif")) + list(input_dir.glob("*.tiff")))
     print(f"Batch mode | images = {len(imgs)}")
+    print(f"INPUT_DIR:  {input_dir}")
+    print(f"OUTPUT_DIR: {output_dir}")
+
+    global OUTPUT_DIR
+    OUTPUT_DIR = output_dir
 
     for idx, img_path in enumerate(imgs, 1):
         print("\n" + "=" * 70)
@@ -291,7 +317,7 @@ def main():
             print(f"FAILED: {img_path.name}")
             traceback.print_exc()
 
-    print("\nDONE. Output:", OUTPUT_DIR)
+    print("\nDONE. Output:", output_dir)
 
 
 if __name__ == "__main__":
