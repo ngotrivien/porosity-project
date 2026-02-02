@@ -1,0 +1,33 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+
+# data & outputs
+data/
+dataset/
+datasets/
+runs/
+outputs/
+results/
+logs/
+
+# models / weights
+weights/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

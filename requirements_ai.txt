@@ -1,0 +1,6 @@
+# AI / PyTorch dependencies (fill later)
+# torch
+# torchvision
+# segmentation-models-pytorch
+# albumentations
+# tqdm
